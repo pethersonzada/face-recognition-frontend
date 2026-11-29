@@ -13,7 +13,7 @@ export default function Home() {
     <section className="hero wrap">
       <div>
         <p className="eyebrow"><span className="dot"></span> TECNOLOGIA DE PRESENÇA LOCAL</p>
-        <h1>Presença com <em>clareza.</em><br>Gestão com controle.</h1>
+        <h1>Presença com <em>clareza.</em><br />Gestão com controle.</h1>
         <p className="lead">Organize cadastros, registros e relatórios em uma única aplicação desktop. Processamento facial local, alternativa manual e operação supervisionada.</p>
         <div className="actions"><a className="button" href="#demo">Conhecer a solução ↗</a><a className="secondary" href="#produto">Explorar recursos</a></div>
         <p className="note">MVP em validação · Sem promessa de precisão biométrica</p>
