@@ -1,6 +1,6 @@
 # Face Recognition | Frontend
 
-Landing page responsiva em Next.js App Router, com exportação estática. O painel ilustrado não é uma captura real do desktop.
+Landing page responsiva em Next.js App Router, com páginas pré-renderizadas e exportação estática opcional. O painel ilustrado não é uma captura real do desktop.
 
 ## Desenvolvimento
 
@@ -15,4 +15,6 @@ O formulário usa a API de produção configurada em config.js. O aviso versiona
 
 Nenhum dado biométrico é coletado no site. O dashboard administrativo não faz parte desta versão.
 
-Marca canônica: `app/icon.svg`; favicons e Open Graph no App Router. A imagem OG é ilustrativa, não contém dados pessoais. O CSP permite scripts inline gerados pelo Next.js na exportação estática; não injete conteúdo não confiável.
+Marca canônica: `app/icon.svg`; favicons e Open Graph no App Router. A imagem OG é ilustrativa, não contém dados pessoais. O CSP permite scripts inline gerados pelo Next.js na hidratação das páginas; não injete conteúdo não confiável.
+
+Vercel usa a saída Next.js padrão (`.next`); `STATIC_EXPORT=1 npm run build` gera `out/` para hospedagem estática alternativa.
