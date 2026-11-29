@@ -2,5 +2,5 @@ services:
   - type: web
     name: face-recognition-frontend
     runtime: static
-    buildCommand: echo 'Static site'
-    staticPublishPath: .
+    buildCommand: npm install && npm run build
+    staticPublishPath: out

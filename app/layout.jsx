@@ -1,0 +1,17 @@
+import Script from 'next/script';
+import './globals.css';
+
+const site = 'https://face-recognition-frontend-rho.vercel.app';
+export const metadata = {
+  metadataBase: new URL(site),
+  title: 'Face Recognition | Presença com clareza',
+  description: 'Gestão de presença local, operação supervisionada e alternativa manual.',
+  alternates: { canonical: '/' },
+  openGraph: { type: 'website', locale: 'pt_BR', url: '/', siteName: 'Face Recognition', title: 'Face Recognition | Presença com clareza', description: 'Gestão de presença local, operação supervisionada e alternativa manual.' },
+  twitter: { card: 'summary_large_image' },
+  robots: { index: true, follow: true },
+};
+export const viewport = { themeColor: '#0a1320' };
+export default function RootLayout({ children }) {
+  return <html lang="pt-BR"><body>{children}<Script src="/config.js" strategy="beforeInteractive" /><Script src="/app.js" strategy="afterInteractive" /></body></html>;
+}
