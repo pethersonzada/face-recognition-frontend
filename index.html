@@ -56,15 +56,17 @@
           <label>Nome<input name="name" required minlength="2" maxlength="120" autocomplete="name"></label>
           <label>E-mail profissional<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label>Empresa ou instituição<input name="organization" required minlength="2" maxlength="160" autocomplete="organization"></label>
+          <label>Finalidade<select name="purpose"><option value="demo">Demonstração comercial</option><option value="privacy">Solicitação de privacidade</option></select></label>
           <label>Como podemos ajudar?<textarea name="message" maxlength="1000" rows="3" placeholder="Não inclua dados pessoais de terceiros ou biometria."></textarea></label>
           <div class="trap" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-          <label class="check"><input type="checkbox" name="consent" required> Autorizo o uso dos dados acima para responder à minha solicitação. <a href="#aviso">Aviso de privacidade</a>.</label>
+          <label class="check"><input type="checkbox" name="consent" required> Autorizo o tratamento dos dados acima para responder à minha solicitação. <a href="#aviso">Aviso de privacidade</a>.</label>
+          <label class="check"><input type="checkbox" name="international_consent" required> Autorizo especificamente a transferência e o armazenamento dos dados de contato nos Estados Unidos, conforme o aviso abaixo.</label>
           <button class="button" type="submit">Solicitar demonstração ↗</button>
         </fieldset>
-        <p id="status" role="status" aria-live="polite">Formulário indisponível enquanto preparamos o canal comercial.</p>
+        <p id="status" role="status" aria-live="polite">Carregando formulário comercial.</p>
       </form>
     </section>
-    <section id="aviso" class="wrap notice"><h3>Aviso de privacidade</h3><p>O formulário está desativado até a definição do responsável, canal de direitos e prazo de retenção. O site não coleta biometria. Não envie dados pessoais em issues públicas.</p></section>
+    <section id="aviso" class="wrap notice"><h3>Aviso de privacidade</h3><p>Versão 2026-11-v2. O responsável pelo projeto Face Recognition recebe nome, e-mail, organização e mensagem, mediante autorização, para responder a pedidos de demonstração e solicitações de privacidade. Não utilizamos esses dados para reconhecimento facial, publicidade comportamental ou decisões automatizadas. O envio é voluntário.</p><p>O site usa Vercel, a API usa Render e o banco PostgreSQL usa Neon. O backend e o banco estão na região dos Estados Unidos; os dados de contato são transferidos e armazenados no exterior com autorização específica solicitada separadamente. Provedores de infraestrutura podem processar registros técnicos de segurança e disponibilidade.</p><p>Os contatos devem ser mantidos somente enquanto necessários ao atendimento, com revisão pelo responsável em até 90 dias e conservação adicional apenas quando justificada. É possível solicitar confirmação, acesso, correção, eliminação, informações sobre compartilhamento e revogação, entre outros direitos previstos na LGPD. Utilize o formulário com a finalidade “Solicitação de privacidade”; informe “Não se aplica” no campo organização, quando necessário. Não envie documentos, fotos, biometria ou dados de terceiros. O responsável poderá verificar sua identidade por meio adequado antes de fornecer informações. Também é possível recorrer à <a href="https://www.gov.br/anpd/pt-br">ANPD</a>.</p><p>Os dados faciais do desktop não são enviados para a API. Este aviso se refere ao site e ao formulário, não substitui a política de tratamento biométrico de cada instituição que utilize o software.</p></section>
   </main>
   <footer class="wrap footer"><span>© Face Recognition</span><span>Software de presença local · Brasil</span></footer>
 </body>
