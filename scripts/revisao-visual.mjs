@@ -15,7 +15,11 @@ try{
   await page.locator("h1").waitFor();
   const marks=page.locator(".brand-mark");
   assert.equal(await marks.count(),2);
-  for(const mark of await marks.all()){await mark.scrollIntoViewIfNeeded();assert.equal(await mark.evaluate(i=>i.complete&&i.naturalWidth>0),true);}
+  for(const mark of await marks.all()){
+   await mark.scrollIntoViewIfNeeded();
+   await mark.evaluate(async img=>{await img.decode();});
+   assert.equal(await mark.evaluate(i=>i.complete&&i.naturalWidth>0),true);
+  }
   await page.evaluate(()=>scrollTo(0,0));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:output+"/"+colorScheme+"-"+width+".png",fullPage:true,animations:"disabled"});
