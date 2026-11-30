@@ -17,3 +17,18 @@ jobs:
         env:
           STATIC_EXPORT: '1'
       - run: test -f out/index.html && test -f out/favicon.ico && test -f out/brand.svg
+      - name: Instalar ferramentas de revisão visual (somente CI)
+        run: npm install --no-save --package-lock=false playwright @axe-core/playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Capturar e auditar interface local
+        run: |
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory out > /tmp/face-web.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/revisao-visual.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: revisao-visual-face-web
+          path: /tmp/face-web-review
+          if-no-files-found: warn

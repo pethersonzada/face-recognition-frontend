@@ -29,5 +29,10 @@
     }
   ],
   "installCommand": "npm install",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "git": {
+    "deploymentEnabled": {
+      "revisao-visual": false
+    }
+  }
 }

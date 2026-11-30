@@ -19,11 +19,11 @@ export default function Home() {
         <p className="note">MVP em validação · Sem promessa de precisão biométrica</p>
       </div>
       <div className="mock">
-        <div className="mocktop"><span>● ● ●</span><span>FACE RECOGNITION / STUDIO</span></div>
+        <div className="mocktop"><span>CADERNETA DE PRESENÇA</span><span>FACE RECOGNITION / STUDIO</span></div>
         <div className="mockbody">
           <div className="side"><b>Visão geral</b><span>Operação</span><span>Pessoas</span><span>Relatórios</span></div>
           <div className="panel"><p className="eyebrow">AMBIENTE ILUSTRATIVO</p><h3>Central de presença</h3>
-            <div className="camera"><svg viewBox="0 0 180 130" aria-hidden="true"><path d="M20 38V14h24M136 14h24v24M160 92v24h-24M44 116H20V92" fill="none" stroke="#68e1c3" strokeWidth="3"/><circle cx="90" cy="49" r="23" fill="none" stroke="#7d9db5" strokeWidth="2"/><path d="M48 108c3-27 19-40 42-40s39 13 42 40" fill="none" stroke="#7d9db5" strokeWidth="2"/></svg><span>Processamento no dispositivo</span></div>
+            <div className="camera"><svg viewBox="0 0 210 140" aria-hidden="true"><rect x="33" y="10" width="144" height="120" rx="3" fill="var(--paper)" stroke="var(--text)" strokeWidth="2"/><path d="M59 11v118M75 38h83M75 60h83M75 82h83M75 104h83" stroke="var(--line)" strokeWidth="2"/><path d="M28 29h19M28 55h19M28 81h19M28 107h19" stroke="var(--text)" strokeWidth="4" strokeLinecap="round"/><path d="m78 28 5 5 10-12M78 50l5 5 10-12" fill="none" stroke="var(--accent)" strokeWidth="3" strokeLinecap="round"/><path d="M108 24h40M108 46h29M78 72h66M78 94h55" stroke="var(--muted)" strokeWidth="3" strokeLinecap="round"/><path d="M119 117h41" stroke="var(--ochre)" strokeWidth="3"/></svg><span>Processamento no dispositivo</span></div>
             <div className="mockstats"><div><small>Operação</small><b>Supervisionada</b></div><div><small>Dados</small><b>Locais</b></div></div>
           </div>
         </div>
