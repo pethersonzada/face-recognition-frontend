@@ -18,3 +18,7 @@ Nenhum dado biométrico é coletado no site. O dashboard administrativo não faz
 Marca canônica: `app/icon.svg`; favicons e Open Graph no App Router. A imagem OG é ilustrativa, não contém dados pessoais. O CSP permite scripts inline gerados pelo Next.js na hidratação das páginas; não injete conteúdo não confiável.
 
 Vercel usa a saída Next.js padrão (`.next`); `STATIC_EXPORT=1 npm run build` gera `out/` para hospedagem estática alternativa.
+
+## Validação da exportação estática
+
+Após `STATIC_EXPORT=1 npm run build` em um shell POSIX, sirva a pasta `out/` por HTTP local (por exemplo, `python -m http.server 8080 --bind 127.0.0.1 --directory out`). Verifique navegação, imagens e links. Não envie formulários de teste à API de produção; use dados sintéticos em ambiente autorizado.
