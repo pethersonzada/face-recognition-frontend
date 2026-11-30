@@ -11,7 +11,7 @@ export const metadata = {
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
 };
-export const viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f3efe4' }, { media: '(prefers-color-scheme: dark)', color: '#232d26' }] };
+export const viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#f3f1ec' }, { media: '(prefers-color-scheme: dark)', color: '#222631' }] };
 export default function RootLayout({ children }) {
   return <html lang="pt-BR"><body>{children}<Script src="/config.js" strategy="beforeInteractive" /><Script src="/app.js" strategy="afterInteractive" /></body></html>;
 }
