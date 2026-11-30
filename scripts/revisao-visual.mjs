@@ -12,7 +12,10 @@ try{
   await page.route("**/v1/demo-requests",route=>route.fulfill({status:202,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"status":"received"}'}));
   await page.goto(base,{waitUntil:"networkidle"});
   await page.locator("h1").waitFor();
-  assert.equal(await page.locator(".brand-mark").evaluate(i=>i.complete&&i.naturalWidth>0),true);
+  const marks=page.locator(".brand-mark");
+  assert.equal(await marks.count(),2);
+  for(const mark of await marks.all()){await mark.scrollIntoViewIfNeeded();assert.equal(await mark.evaluate(i=>i.complete&&i.naturalWidth>0),true);}
+  await page.evaluate(()=>scrollTo(0,0));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.screenshot({path:output+"/"+colorScheme+"-"+width+".png",fullPage:true,animations:"disabled"});
   const result=await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21a","wcag21aa"]).analyze();
