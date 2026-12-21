@@ -23,6 +23,15 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "resources": {
+      "engine/": "engine/"
+    },
+    "icon": [
+      "icons/icon.ico"
+    ]
   }
 }
