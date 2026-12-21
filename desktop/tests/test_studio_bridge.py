@@ -26,6 +26,11 @@ class BridgeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     dispatch(store, req)
                 with self.assertRaises(ValueError):
+                    dispatch(store, {"action": "people.delete", "args": {"id": person["id"]}})
+                dispatch(store, {"action": "people.delete", "args": {"id": person["id"], "confirmed": True}})
+                self.assertEqual(dispatch(store, {"action": "people.list"}), [])
+                self.assertEqual(dispatch(store, {"action": "attendance.history"}), [])
+                with self.assertRaises(ValueError):
                     dispatch(store, {"action": "unknown"})
             finally:
                 store.close()

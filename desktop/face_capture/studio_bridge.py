@@ -13,7 +13,8 @@ def dispatch(store, request):
     if not isinstance(args, dict):
         raise ValueError("Argumentos inválidos.")
     if action == "people.list":
-        return [dict(row) for row in store.people(args.get("search", ""))]
+        return [{key: row[key] for key in ("id", "code", "name", "role", "active", "sample_count")}
+                for row in store.people(args.get("search", ""))]
     if action == "people.add":
         return {"id": store.add_person(args["code"], args["name"], args["role"])}
     if action == "people.active":
@@ -23,6 +24,11 @@ def dispatch(store, request):
         return True
     if action == "people.revoke":
         store.revoke_biometrics(args["id"])
+        return True
+    if action == "people.delete":
+        if args.get("confirmed") is not True:
+            raise ValueError("Confirmação obrigatória.")
+        store.delete_person(args["id"])
         return True
     if action == "attendance.manual":
         person = store.by_code(args["code"])

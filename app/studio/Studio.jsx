@@ -4,6 +4,7 @@ import styles from './studio.module.css';
 
 export default function Studio({ transport }) {
   const [people, setPeople] = useState([]);
+  const [search, setSearch] = useState('');
   const [history, setHistory] = useState([]);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -34,6 +35,7 @@ export default function Studio({ transport }) {
     const fields = Object.fromEntries(new FormData(event.currentTarget));
     await run(async () => {
       const args = {format: fields.format};
+      if (fields.person_id) args.person_id = Number(fields.person_id);
       if (fields.start) args.start = new Date(fields.start + 'T00:00:00').getTime() / 1000;
       if (fields.end) {
         const end = new Date(fields.end + 'T00:00:00');
@@ -62,8 +64,12 @@ export default function Studio({ transport }) {
         <label>Função ou turma<input name="role" required maxLength={120}/></label>
         <button disabled={!connected || busy}>Cadastrar</button>
       </form>
-      <ul>{people.map(p => <li key={p.id}>{p.name} ({p.code}) · {p.active ? 'Ativo' : 'Inativo'}
+      <label>Buscar pessoa<input value={search} onChange={e => setSearch(e.target.value)}/></label>
+      <ul>{people.filter(p => [p.name,p.code,p.role].some(v => v.toLocaleLowerCase('pt-BR').includes(search.toLocaleLowerCase('pt-BR')))).map(p => <li key={p.id}>{p.name} ({p.code}) · {p.active ? 'Ativo' : 'Inativo'}
         <button disabled={busy} onClick={() => run(async () => { await transport('people.active', {id:p.id, active:!p.active}); await refresh(); })}>{p.active ? 'Desativar' : 'Ativar'}</button>
+        <span> · {p.sample_count} amostras faciais</span>
+        <button disabled={busy || !p.sample_count} onClick={() => { if (window.confirm('Revogar autorização e excluir amostras faciais?')) run(async () => { await transport('people.revoke', {id:p.id}); await refresh(); }); }}>Revogar biometria</button>
+        <button disabled={busy} onClick={() => { if (window.confirm('Excluir pessoa, amostras e todo o histórico de presença? Esta ação é irreversível.')) run(async () => { await transport('people.delete', {id:p.id, confirmed:true}); await refresh(); }); }}>Excluir</button>
       </li>)}</ul>
     </section>
     <section><h2>Presença manual</h2><form onSubmit={e => submit(e, 'attendance.manual')}>
@@ -73,6 +79,7 @@ export default function Studio({ transport }) {
     <section><h2>Exportar relatório</h2><form onSubmit={downloadReport}>
       <label>Data inicial<input type="date" name="start"/></label>
       <label>Data final<input type="date" name="end"/></label>
+      <label>Pessoa<select name="person_id"><option value="">Todas</option>{people.map(p => <option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}</select></label>
       <label>Formato<select name="format"><option value="csv">CSV</option><option value="xlsx">Excel</option></select></label>
       <button disabled={!connected || busy}>Exportar</button>
     </form></section>
