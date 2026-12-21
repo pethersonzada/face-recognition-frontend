@@ -1,9 +1,12 @@
 name: Studio Tauri Windows
 on:
   push:
-    branches: [migration/unified-studio]
+    branches: [main, migration/unified-studio]
   pull_request:
   workflow_dispatch:
+concurrency:
+  group: studio-tauri-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -26,6 +29,7 @@ jobs:
         working-directory: desktop
       - run: python -m PyInstaller --noconfirm --clean --onefile --name studio-engine --paths . --distpath ../src-tauri/engine packaging/studio_engine.py
         working-directory: desktop
+      - run: python scripts/check-studio-engine.py
       - run: npx tauri build --bundles nsis
       - uses: actions/upload-artifact@v4
         with:
