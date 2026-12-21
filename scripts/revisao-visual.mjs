@@ -13,11 +13,17 @@ try{
   await page.route("**/v1/demo-requests",route=>route.fulfill({status:202,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"status":"received"}'}));
   await page.goto(base,{waitUntil:"networkidle"});
   await page.locator("h1").waitFor();
+  const asset=await context.request.get(new URL("/brand.svg",base).href);
+  assert.equal(asset.status(),200,"SVG da marca indisponível");
+  assert.match(asset.headers()["content-type"]||"",/image\/svg\+xml/);
   const marks=page.locator(".brand-mark");
   assert.equal(await marks.count(),2);
   for(const mark of await marks.all()){
    await mark.scrollIntoViewIfNeeded();
-   await mark.evaluate(async img=>{await img.decode();});
+   await mark.evaluate(async img=>{
+    try { await img.decode(); }
+    catch (error) { throw new Error("Falha ao decodificar marca: "+img.currentSrc+"; "+error.message); }
+   });
    assert.equal(await mark.evaluate(i=>i.complete&&i.naturalWidth>0),true);
   }
   await page.evaluate(()=>scrollTo(0,0));
