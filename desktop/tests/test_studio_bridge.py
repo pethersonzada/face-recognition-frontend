@@ -13,7 +13,14 @@ class BridgeTests(unittest.TestCase):
                 person = dispatch(store, {"action": "people.add", "args": {
                     "code": "A1", "name": "Teste", "role": "Turma"}})
                 self.assertEqual(len(dispatch(store, {"action": "people.list"})), 1)
-                req = {"action": "attendance.manual", "args": {"code": "A1"}}
+                dispatch(store, {"action": "settings.cooldown", "args": {"value": 120}})
+                self.assertEqual(dispatch(store, {"action": "settings.get"})["cooldown"], 120)
+                with self.assertRaises(ValueError):
+                    dispatch(store, {"action": "attendance.manual", "args": {"code": "A1"}})
+                found = dispatch(store, {"action": "attendance.lookup", "args": {"code": "A1"}})
+                self.assertEqual(found["id"], person["id"])
+                req = {"action": "attendance.manual", "args": {"code": "A1",
+                       "person_id": found["id"], "confirmed": True}}
                 self.assertTrue(dispatch(store, req)["recorded"])
                 self.assertFalse(dispatch(store, req)["recorded"])
                 self.assertEqual(len(dispatch(store, {"action": "attendance.history"})), 1)

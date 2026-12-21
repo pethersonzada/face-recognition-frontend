@@ -7,7 +7,7 @@ use std::{io::Write, process::{Command, Stdio}, sync::Mutex};
 async fn studio_command(request: Value, app: tauri::AppHandle, state: tauri::State<'_, Mutex<()>>) -> Result<Value, String> {
     let _guard = state.lock().map_err(|_| "Motor indisponível.")?;
     let action = request.get("action").and_then(Value::as_str).unwrap_or("");
-    if !matches!(action, "people.list" | "people.add" | "people.active" | "people.revoke" | "people.delete" | "attendance.manual" | "attendance.history" | "reports.export") {
+    if !matches!(action, "people.list" | "people.add" | "people.active" | "people.revoke" | "people.delete" | "settings.get" | "settings.cooldown" | "attendance.lookup" | "attendance.manual" | "attendance.history" | "reports.export") {
         return Err("Comando não permitido.".into());
     }
     let mut command = if cfg!(debug_assertions) {

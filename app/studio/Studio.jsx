@@ -4,6 +4,7 @@ import styles from './studio.module.css';
 
 export default function Studio({ transport }) {
   const [people, setPeople] = useState([]);
+  const [cooldown, setCooldown] = useState(60);
   const [search, setSearch] = useState('');
   const [history, setHistory] = useState([]);
   const [message, setMessage] = useState('');
@@ -16,7 +17,8 @@ export default function Studio({ transport }) {
     finally { setBusy(false); }
   }
   async function refresh() {
-    const [p, h] = await Promise.all([transport('people.list'), transport('attendance.history')]);
+    const [p, h, settings] = await Promise.all([transport('people.list'), transport('attendance.history'), transport('settings.get')]);
+    setCooldown(settings.cooldown);
     setPeople(p); setHistory(h); setConnected(true);
   }
   async function submit(event, action) {
@@ -24,6 +26,12 @@ export default function Studio({ transport }) {
     const form = event.currentTarget;
     const args = Object.fromEntries(new FormData(form));
     await run(async () => {
+      if (action === 'attendance.manual') {
+        const person = await transport('attendance.lookup', {code:args.code});
+        if (!window.confirm('Confirmar presença de ' + person.name + ' (' + person.code + ')?')) return;
+        args.person_id = person.id;
+        args.confirmed = true;
+      }
       const result = await transport(action, args);
       await refresh();
       form.reset();
@@ -72,6 +80,11 @@ export default function Studio({ transport }) {
         <button disabled={busy} onClick={() => { if (window.confirm('Excluir pessoa, amostras e todo o histórico de presença? Esta ação é irreversível.')) run(async () => { await transport('people.delete', {id:p.id, confirmed:true}); await refresh(); }); }}>Excluir</button>
       </li>)}</ul>
     </section>
+    <section><h2>Intervalo entre registros</h2>
+      <form onSubmit={e => { e.preventDefault(); run(async () => { await transport('settings.cooldown', {value:Number(cooldown)}); await refresh(); setMessage('Intervalo salvo.'); }); }}>
+        <label>Segundos<input type="number" min="1" max="86400" step="1" required value={cooldown} onChange={e => setCooldown(e.target.value)}/></label>
+        <button disabled={!connected || busy}>Salvar intervalo</button>
+      </form></section>
     <section><h2>Presença manual</h2><form onSubmit={e => submit(e, 'attendance.manual')}>
       <label>Matrícula<input name="code" required maxLength={64}/></label><button disabled={!connected || busy}>Registrar</button>
     </form></section>

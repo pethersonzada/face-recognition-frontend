@@ -30,11 +30,26 @@ def dispatch(store, request):
             raise ValueError("Confirmação obrigatória.")
         store.delete_person(args["id"])
         return True
+    if action == "settings.get":
+        return {"cooldown": int(store.setting("cooldown", "60"))}
+    if action == "settings.cooldown":
+        value = args.get("value")
+        if type(value) is not int or not 1 <= value <= 86400:
+            raise ValueError("Intervalo inválido.")
+        store.set_setting("cooldown", str(value))
+        return {"cooldown": value}
+    if action == "attendance.lookup":
+        person = store.by_code(args["code"])
+        if person is None or not person["active"]:
+            raise ValueError("Pessoa ativa não encontrada.")
+        return {key: person[key] for key in ("id", "code", "name")}
     if action == "attendance.manual":
         person = store.by_code(args["code"])
         if person is None:
             raise ValueError("Pessoa não encontrada.")
-        return {"recorded": store.record(person["id"], args.get("cooldown", 60))}
+        if args.get("confirmed") is not True or args.get("person_id") != person["id"]:
+            raise ValueError("Confirmação nominal obrigatória.")
+        return {"recorded": store.record(person["id"], int(store.setting("cooldown", "60")))}
     if action == "attendance.history":
         return [dict(row) for row in store.history(start=args.get("start"),
             end=args.get("end"), person_id=args.get("person_id"), limit=500)]
