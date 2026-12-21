@@ -1,5 +1,9 @@
 """Local JSON command adapter for the shared Studio UI. No network listener."""
+import base64
 import json
+import tempfile
+from pathlib import Path
+from .reports import export_csv, export_xlsx
 import sys
 from .storage import Store
 
@@ -28,6 +32,18 @@ def dispatch(store, request):
     if action == "attendance.history":
         return [dict(row) for row in store.history(start=args.get("start"),
             end=args.get("end"), person_id=args.get("person_id"), limit=500)]
+    if action == "reports.export":
+        fmt = args.get("format")
+        if fmt not in ("csv", "xlsx"):
+            raise ValueError("Formato inválido.")
+        records = list(store.history(start=args.get("start"), end=args.get("end"),
+                                     person_id=args.get("person_id"), limit=10001))
+        if len(records) > 10000:
+            raise ValueError("Reduza o período do relatório.")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"presencas.{fmt}"
+            (export_csv if fmt == "csv" else export_xlsx)(path, records)
+            return {"filename": path.name, "base64": base64.b64encode(path.read_bytes()).decode("ascii")}
     raise ValueError("Comando desconhecido.")
 
 def main():

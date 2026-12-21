@@ -29,6 +29,28 @@ export default function Studio({ transport }) {
       setMessage(action === 'attendance.manual' && !result.recorded ? 'Registro recente; aguarde o intervalo.' : 'Operação concluída.');
     });
   }
+  async function downloadReport(event) {
+    event.preventDefault();
+    const fields = Object.fromEntries(new FormData(event.currentTarget));
+    await run(async () => {
+      const args = {format: fields.format};
+      if (fields.start) args.start = new Date(fields.start + 'T00:00:00').getTime() / 1000;
+      if (fields.end) {
+        const end = new Date(fields.end + 'T00:00:00');
+        end.setDate(end.getDate() + 1);
+        args.end = end.getTime() / 1000;
+      }
+      if (args.start !== undefined && args.end !== undefined && args.start >= args.end) throw new Error('Período inválido.');
+      const result = await transport('reports.export', args);
+      const bytes = Uint8Array.from(atob(result.base64), c => c.charCodeAt(0));
+      const url = URL.createObjectURL(new Blob([bytes], {type: fields.format === 'csv' ? 'text/csv' : 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+      const link = document.createElement('a');
+      link.href = url; link.download = result.filename;
+      document.body.append(link); link.click(); link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage('Relatório gerado.');
+    });
+  }
   return <main className={styles.studio}>
     <header><h1>Face Recognition Studio</h1><p>Central de presença supervisionada</p></header>
     <button disabled={busy} onClick={() => run(refresh)}>Conectar ao motor local / atualizar</button>
@@ -48,6 +70,12 @@ export default function Studio({ transport }) {
       <label>Matrícula<input name="code" required maxLength={64}/></label><button disabled={!connected || busy}>Registrar</button>
     </form></section>
     <section><h2>Histórico recente</h2><ul>{history.map(h => <li key={h.id}>{new Date(h.occurred_at * 1000).toLocaleString('pt-BR')} · {h.name} · {h.source === 'manual' ? 'Manual' : 'Biométrica'}</li>)}</ul></section>
-    <p>Cadastro facial, câmera e exportação ainda estão disponíveis apenas na interface Python original.</p>
+    <section><h2>Exportar relatório</h2><form onSubmit={downloadReport}>
+      <label>Data inicial<input type="date" name="start"/></label>
+      <label>Data final<input type="date" name="end"/></label>
+      <label>Formato<select name="format"><option value="csv">CSV</option><option value="xlsx">Excel</option></select></label>
+      <button disabled={!connected || busy}>Exportar</button>
+    </form></section>
+    <p>Cadastro facial e câmera ainda estão disponíveis apenas na interface Python original.</p>
   </main>;
 }

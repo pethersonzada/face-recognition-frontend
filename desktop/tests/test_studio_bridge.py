@@ -1,3 +1,4 @@
+import base64
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,6 +17,10 @@ class BridgeTests(unittest.TestCase):
                 self.assertTrue(dispatch(store, req)["recorded"])
                 self.assertFalse(dispatch(store, req)["recorded"])
                 self.assertEqual(len(dispatch(store, {"action": "attendance.history"})), 1)
+                for fmt, signature in (("csv", b"\xef\xbb\xbf"), ("xlsx", b"PK")):
+                    report = dispatch(store, {"action": "reports.export", "args": {"format": fmt}})
+                    self.assertEqual(report["filename"], f"presencas.{fmt}")
+                    self.assertTrue(base64.b64decode(report["base64"]).startswith(signature))
                 dispatch(store, {"action": "people.active", "args": {
                     "id": person["id"], "active": False}})
                 with self.assertRaises(ValueError):
