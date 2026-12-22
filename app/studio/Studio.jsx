@@ -12,6 +12,8 @@ export default function Studio({ transport }) {
   const [busy, setBusy] = useState(false);
   const [connected, setConnected] = useState(false);
   const [cameraActive, setCameraActive] = useState(false);
+  const [cameraSamples, setCameraSamples] = useState([]);
+  const [cameraPersonId, setCameraPersonId] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   function stopCamera() {
@@ -19,6 +21,7 @@ export default function Studio({ transport }) {
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setCameraActive(false);
+    setCameraSamples([]);
   }
   useEffect(() => () => {
     streamRef.current?.getTracks().forEach(track => track.stop());
@@ -44,18 +47,21 @@ export default function Studio({ transport }) {
       setMessage('Não foi possível acessar a câmera: '+(error.message || 'permissão negada.'));
     }
   }
-  async function recognizeCameraFrame() {
+  function captureCameraImage() {
     const video = videoRef.current;
     if (!video || !streamRef.current || !video.videoWidth || !video.videoHeight) throw new Error('Aguarde a câmera iniciar.');
-    if (!window.confirm('A pessoa está presente e ciente do reconhecimento?')) return;
     const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1280 / Math.max(video.videoWidth,video.videoHeight));
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth, video.videoHeight));
     canvas.width = Math.round(video.videoWidth * scale);
     canvas.height = Math.round(video.videoHeight * scale);
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Captura indisponível.');
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const image = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+  }
+  async function recognizeCameraFrame() {
+    if (!window.confirm('A pessoa está presente e ciente do reconhecimento?')) return;
+    const image = captureCameraImage();
     const result = await transport('biometrics.recognize', {image});
     await refresh();
     setMessage(!result.recognized ? 'Rosto não reconhecido.' : result.recorded ? 'Presença registrada: '+result.name : 'Pessoa reconhecida, dentro do intervalo de registros: '+result.name);
@@ -177,6 +183,20 @@ export default function Studio({ transport }) {
         <button type="button" disabled={!cameraActive || busy} onClick={() => run(recognizeCameraFrame)}>Capturar e reconhecer</button>
         <button type="button" disabled={!cameraActive} onClick={stopCamera}>Desligar câmera</button>
       </div>
+      <h3>Cadastro facial pela câmera</h3>
+      <p>Capture entre 3 e 8 imagens da pessoa voluntária, variando ligeiramente a posição. As capturas permanecem apenas na memória até o envio local.</p>
+      <label>Pessoa<select value={cameraPersonId} onChange={e=>{setCameraPersonId(e.target.value);setCameraSamples([]);}}>
+        <option value="">Selecione uma pessoa</option>
+        {people.filter(p=>p.active).map(p=><option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}
+      </select></label>
+      <p>{cameraSamples.length} de 8 capturas</p>
+      <button type="button" disabled={!cameraActive || busy || !cameraPersonId || cameraSamples.length>=8} onClick={()=>run(async()=>{const image=captureCameraImage();setCameraSamples(samples=>[...samples,image]);setMessage('Captura adicionada.');})}>Adicionar captura</button>
+      <button type="button" disabled={!cameraSamples.length || busy} onClick={()=>setCameraSamples([])}>Descartar capturas</button>
+      <button type="button" disabled={!connected || busy || !cameraPersonId || cameraSamples.length<3} onClick={()=>run(async()=>{
+        if (!window.confirm('A pessoa autorizou individualmente o cadastro biométrico destas capturas?')) return;
+        const result=await transport('biometrics.enroll',{person_id:Number(cameraPersonId),images:cameraSamples,consent:true});
+        setCameraSamples([]);await refresh();setMessage(result.samples+' amostras faciais cadastradas.');
+      })}>Salvar cadastro facial</button>
     </section>
     <section><h2>Intervalo entre registros</h2>
       <form onSubmit={e => { e.preventDefault(); run(async () => { await transport('settings.cooldown', {value:Number(cooldown)}); await refresh(); setMessage('Intervalo salvo.'); }); }}>
