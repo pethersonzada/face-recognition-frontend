@@ -13,9 +13,9 @@ try{
   await page.route("**/v1/demo-requests",route=>route.fulfill({status:202,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"status":"received"}'}));
   await page.goto(base,{waitUntil:"networkidle"});
   await page.locator("h1").waitFor();
-  const asset=await context.request.get(new URL("/brand.svg",base).href);
+  const asset=await context.request.get(new URL("/face_recognition_logo_claro.png",base).href);
   assert.equal(asset.status(),200,"SVG da marca indisponível");
-  assert.match(asset.headers()["content-type"]||"",/image\/svg\+xml/);
+  assert.match(asset.headers()["content-type"]||"",/image\/png/);
   const marks=page.locator(".brand-mark");
   assert.equal(await marks.count(),2);
   for(const mark of await marks.all()){
