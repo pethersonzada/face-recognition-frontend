@@ -8,7 +8,7 @@ import sys
 def collect(target: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     rows = ["# Dependências do executável", "", "Inventário de build; requer revisão humana.", ""]
-    for name in ("numpy", "opencv-contrib-python", "Pillow", "pyinstaller"):
+    for name in ("numpy", "opencv-contrib-python", "pyinstaller"):
         dist = metadata.distribution(name)
         label = re.sub(r"[^a-zA-Z0-9_.-]", "_", name)
         folder = target / label
