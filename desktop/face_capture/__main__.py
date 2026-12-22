@@ -52,7 +52,6 @@ def main(argv=None, default_engine="demo") -> int:
         try:
             import cv2
             import numpy as np
-            from PIL import ImageTk
             import tkinter
             detector = cv2.CascadeClassifier(
                 cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
@@ -84,7 +83,6 @@ def main(argv=None, default_engine="demo") -> int:
         importlib.import_module("tkinter")
         if args.engine != "demo":
             cv2 = importlib.import_module("cv2")
-            importlib.import_module("PIL.ImageTk")
             if args.engine == "deep":
                 importlib.import_module("face_recognition")
             elif not hasattr(cv2, "face"):

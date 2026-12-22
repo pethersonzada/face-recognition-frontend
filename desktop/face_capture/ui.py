@@ -211,13 +211,17 @@ class App:
         if self.camera.opened:
             try:
                 import cv2
-                from PIL import Image, ImageTk
+                import base64
                 self.frame = self.camera.read()
-                rgb = cv2.cvtColor(self.frame, cv2.COLOR_BGR2RGB)
-                image = Image.fromarray(rgb)
-                image.thumbnail((max(1, self.preview.winfo_width()),
-                                 max(1, self.preview.winfo_height())))
-                self.photo = ImageTk.PhotoImage(image)
+                height, width = self.frame.shape[:2]
+                scale = min(1.0, max(1, self.preview.winfo_width()) / width,
+                            max(1, self.preview.winfo_height()) / height)
+                image = cv2.resize(self.frame, (max(1, int(width * scale)),
+                                                max(1, int(height * scale))))
+                ok, png = cv2.imencode(".png", image)
+                if not ok:
+                    raise ValueError("Falha ao renderizar câmera.")
+                self.photo = tk.PhotoImage(data=base64.b64encode(png.tobytes()).decode("ascii"), format="png")
                 self.preview.configure(image=self.photo, text="")
             except Exception as exc:
                 self.stop_camera()

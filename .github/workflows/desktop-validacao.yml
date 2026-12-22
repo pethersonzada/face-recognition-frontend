@@ -44,4 +44,4 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r requirements.txt
       - run: python -m pip check
-      - run: python -c "import cv2; import numpy; import PIL; assert hasattr(cv2.face, 'LBPHFaceRecognizer_create')"
+      - run: python -c "import cv2; import numpy; import tkinter; assert hasattr(cv2.face, 'LBPHFaceRecognizer_create')"
