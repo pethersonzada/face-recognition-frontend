@@ -86,6 +86,23 @@ export default function Studio({ transport }) {
         <button disabled={busy} onClick={() => { if (window.confirm('Excluir pessoa, amostras e todo o histórico de presença? Esta ação é irreversível.')) run(async () => { await transport('people.delete', {id:p.id, confirmed:true}); await refresh(); }); }}>Excluir</button>
       </li>)}</ul>
     </section>
+    <section><h2>Cadastro facial por imagens</h2>
+      <p>Uso local supervisionado. Cada pessoa deve autorizar o próprio cadastro. As fotos são processadas em memória e não são armazenadas.</p>
+      <form onSubmit={e => { e.preventDefault(); const form=e.currentTarget; run(async () => {
+        const person_id=Number(form.elements.person_id.value);
+        const files=Array.from(form.elements.images.files);
+        if (files.length<3 || files.length>8 || files.some(f=>f.size>12*1024*1024 || !['image/jpeg','image/png'].includes(f.type))) throw new Error('Selecione de 3 a 8 arquivos JPEG/PNG de até 12 MB.');
+        if (!form.elements.consent.checked || !window.confirm('A pessoa autorizou individualmente o cadastro facial?')) return;
+        const images=await Promise.all(files.map(f=>new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onerror=()=>reject(new Error('Falha ao ler imagem.')); reader.onload=()=>resolve(String(reader.result).split(',')[1]); reader.readAsDataURL(f); })));
+        const result=await transport('biometrics.enroll',{person_id,images,consent:true});
+        form.reset(); await refresh(); setMessage(result.samples+' amostras faciais cadastradas.');
+      }); }}>
+        <label>Pessoa<select name="person_id" required>{people.filter(p=>p.active).map(p=><option key={p.id} value={p.id}>{p.name} ({p.code})</option>)}</select></label>
+        <label>Fotos JPEG/PNG (3 a 8)<input name="images" type="file" accept="image/jpeg,image/png" multiple required/></label>
+        <label><input type="checkbox" name="consent" required/> Confirmo autorização individual da pessoa</label>
+        <button disabled={!connected || busy || !people.some(p=>p.active)}>Cadastrar amostras</button>
+      </form>
+    </section>
     <section><h2>Intervalo entre registros</h2>
       <form onSubmit={e => { e.preventDefault(); run(async () => { await transport('settings.cooldown', {value:Number(cooldown)}); await refresh(); setMessage('Intervalo salvo.'); }); }}>
         <label>Segundos<input type="number" min="1" max="86400" step="1" required value={cooldown} onChange={e => setCooldown(e.target.value)}/></label>
@@ -102,6 +119,6 @@ export default function Studio({ transport }) {
       <label>Formato<select name="format"><option value="csv">CSV</option><option value="xlsx">Excel</option></select></label>
       <button disabled={!connected || busy}>Exportar</button>
     </form></section>
-    <p>Cadastro facial e câmera ainda estão disponíveis apenas na interface Python original.</p>
+    <p>Captura contínua por câmera ainda está disponível apenas na interface Python original.</p>
   </main>;
 }
