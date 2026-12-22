@@ -8,6 +8,10 @@ export const metadata = {
   description: 'Gestão de presença local, operação supervisionada e alternativa manual.',
   alternates: { canonical: '/' },
   openGraph: { type: 'website', locale: 'pt_BR', url: '/', siteName: 'Face Recognition', title: 'Face Recognition | Presença com clareza', description: 'Gestão de presença local, operação supervisionada e alternativa manual.' },
+  icons: { icon: [
+    { url: '/face_recognition_logo_claro.png', type: 'image/png', media: '(prefers-color-scheme: light)' },
+    { url: '/face_recognition_logo_escuro.png', type: 'image/png', media: '(prefers-color-scheme: dark)' }
+  ] },
   twitter: { card: 'summary_large_image' },
   robots: { index: true, follow: true },
 };

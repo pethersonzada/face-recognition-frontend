@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import styles from './studio.module.css';
+import BrandMark from '../BrandMark';
 
 export default function Studio({ transport }) {
   const [people, setPeople] = useState([]);
@@ -62,7 +63,7 @@ export default function Studio({ transport }) {
     });
   }
   return <main className={styles.studio}>
-    <header><h1>Face Recognition Studio</h1><p>Central de presença supervisionada</p></header>
+    <header className={styles.brandHeader}><BrandMark size={64}/><div><h1>Face Recognition Studio</h1><p>Central de presença supervisionada</p></div></header>
     <button disabled={busy} onClick={() => run(refresh)}>Conectar ao motor local / atualizar</button>
     <p role="status">{message || (connected ? 'Motor conectado.' : 'Motor local ainda não conectado.')}</p>
     <section><h2>Pessoas</h2>

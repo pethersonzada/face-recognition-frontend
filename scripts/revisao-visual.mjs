@@ -13,8 +13,9 @@ try{
   await page.route("**/v1/demo-requests",route=>route.fulfill({status:202,contentType:"application/json",headers:{"Access-Control-Allow-Origin":"*"},body:'{"status":"received"}'}));
   await page.goto(base,{waitUntil:"networkidle"});
   await page.locator("h1").waitFor();
-  const asset=await context.request.get(new URL("/face_recognition_logo_claro.png",base).href);
-  assert.equal(asset.status(),200,"SVG da marca indisponível");
+  const expectedLogo="/face_recognition_logo_"+(colorScheme==="dark"?"escuro":"claro")+".png";
+  const asset=await context.request.get(new URL(expectedLogo,base).href);
+  assert.equal(asset.status(),200,"PNG da marca indisponível");
   assert.match(asset.headers()["content-type"]||"",/image\/png/);
   const marks=page.locator(".brand-mark");
   assert.equal(await marks.count(),2);
@@ -25,6 +26,7 @@ try{
     catch (error) { throw new Error("Falha ao decodificar marca: "+img.currentSrc+"; "+error.message); }
    });
    assert.equal(await mark.evaluate(i=>i.complete&&i.naturalWidth>0),true);
+   assert.equal(new URL(await mark.evaluate(i=>i.currentSrc)).pathname,expectedLogo);
   }
   await page.evaluate(()=>scrollTo(0,0));
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
