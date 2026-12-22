@@ -2,4 +2,3 @@
 # Uma única distribuição OpenCV; não instalar opencv-python junto.
 numpy==2.4.6
 opencv-contrib-python==4.14.0.94
-Pillow==13.0.0

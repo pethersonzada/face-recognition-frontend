@@ -443,15 +443,16 @@ class OperationsApp:
             filename = filedialog.askopenfilename(parent=self.root, filetypes=[("Fotos", "*.jpg *.jpeg *.png")])
             if not filename:
                 return
-            from PIL import Image, ImageOps
-            import numpy as np
             import cv2
             if Path(filename).stat().st_size > 12 * 1024 * 1024:
                 raise ValueError("Arquivo acima de 12 MB.")
-            with Image.open(filename, formats=["JPEG", "PNG"]) as image:
-                if image.width * image.height > 16000000:
-                    raise ValueError("Imagem acima de 16 megapixels.")
-                frame = cv2.cvtColor(np.array(ImageOps.exif_transpose(image).convert("RGB")), cv2.COLOR_RGB2BGR)
+            if Path(filename).suffix.lower() not in (".jpg", ".jpeg", ".png"):
+                raise ValueError("Somente JPEG ou PNG.")
+            frame = cv2.imread(str(filename), cv2.IMREAD_COLOR)
+            if frame is None:
+                raise ValueError("Imagem JPEG/PNG inválida.")
+            if frame.shape[0] * frame.shape[1] > 16000000:
+                raise ValueError("Imagem acima de 16 megapixels.")
             self.submit(frame)
         except Exception as exc:
             self.error(exc)
@@ -526,12 +527,16 @@ class OperationsApp:
         if self.camera.opened:
             try:
                 import cv2
-                from PIL import Image, ImageTk
+                import base64
                 self.frame = self.camera.read()
                 label = self.op_preview if self.mode == "operation" else self.enroll_preview
-                picture = Image.fromarray(cv2.cvtColor(self.frame, cv2.COLOR_BGR2RGB))
-                picture.thumbnail((max(1, label.winfo_width()), max(1, label.winfo_height())))
-                self.photo = ImageTk.PhotoImage(picture)
+                height, width = self.frame.shape[:2]
+                scale = min(1.0, max(1, label.winfo_width()) / width, max(1, label.winfo_height()) / height)
+                picture = cv2.resize(self.frame, (max(1, int(width * scale)), max(1, int(height * scale))))
+                ok, png = cv2.imencode(".png", picture)
+                if not ok:
+                    raise ValueError("Falha ao renderizar câmera.")
+                self.photo = tk.PhotoImage(data=base64.b64encode(png.tobytes()).decode("ascii"), format="png")
                 label.configure(image=self.photo, text="")
                 if self.mode == "operation":
                     self.submit(self.frame.copy())
