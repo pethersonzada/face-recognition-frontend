@@ -50,7 +50,7 @@ def dispatch(store, request):
                 raise ValueError("Imagem inválida ou acima de 16 megapixels.")
             descriptor, _ = DescriptorEngine("lbph").extract(frame)
             descriptors.append(descriptor)
-        store.save_samples(person_id, engine.key, descriptors, consent=True)
+        store.save_samples(person_id, "lbph-hist-v1", descriptors, consent=True)
         return {"samples": len(descriptors)}
     if action == "people.list":
         return [{key: row[key] for key in ("id", "code", "name", "role", "active", "sample_count")}
