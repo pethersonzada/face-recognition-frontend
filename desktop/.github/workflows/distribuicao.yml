@@ -78,7 +78,7 @@ jobs:
           python -m PyInstaller --noconfirm --clean --onedir
           --name FaceCaptureStudio --paths .
           --icon face_capture/assets/brand.ico --collect-data face_capture
-          --hidden-import cv2 --hidden-import PIL.ImageTk
+          --hidden-import cv2
           --collect-data cv2
           --exclude-module dlib --exclude-module face_recognition
           packaging/desktop.py
