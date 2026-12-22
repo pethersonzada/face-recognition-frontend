@@ -448,7 +448,7 @@ class OperationsApp:
             import cv2
             if Path(filename).stat().st_size > 12 * 1024 * 1024:
                 raise ValueError("Arquivo acima de 12 MB.")
-            with Image.open(filename) as image:
+            with Image.open(filename, formats=["JPEG", "PNG"]) as image:
                 if image.width * image.height > 16000000:
                     raise ValueError("Imagem acima de 16 megapixels.")
                 frame = cv2.cvtColor(np.array(ImageOps.exif_transpose(image).convert("RGB")), cv2.COLOR_RGB2BGR)

@@ -23,3 +23,7 @@ Preservar separadamente releases, artefatos, issues e metadados necessários; o 
 - [ ] Arquivar a origem antes de considerar exclusão.
 
 A interface React ainda não substitui integralmente Tkinter. O site público não recebe biometria.
+
+### Auditoria de dependências
+
+CVE-2026-137940 (Pillow 13.0.0): a auditoria não informou versão corrigida. O fluxo de importação restringe explicitamente o decodificador a JPEG e PNG; não utiliza ImageMath. Essa redução de superfície não corrige a biblioteca. A auditoria permanece bloqueante até resolução ou avaliação formal documentada.
