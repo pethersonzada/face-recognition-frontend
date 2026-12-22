@@ -12,7 +12,7 @@ O formulário usa a API de produção configurada em config.js. O aviso versiona
 
 - [Backend](https://github.com/pethersonzada/face-recognition-backend)
 - [Desktop Python integrado](desktop/README.md)
-- [Desktop histórico](https://github.com/pethersonzada/face-recognition-desktop) (manter durante a migração)
+- Desktop Python integrado em `desktop/`; interface React experimental em `app/studio/`.
 
 Nenhum dado biométrico é coletado no site. A rota `/studio` depende do motor local Tauri; o navegador comum ainda não oferece operação administrativa.
 
