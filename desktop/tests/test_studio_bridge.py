@@ -21,9 +21,14 @@ class BridgeTests(unittest.TestCase):
                 dispatch(store, {"action": "privacy.accept", "args": {
                     "confirmed": True, "version": notice["version"]}})
                 self.assertTrue(dispatch(store, {"action": "privacy.notice"})["accepted"])
+                with self.assertRaises(ValueError):
+                    dispatch(store, {"action": "biometrics.enroll", "args": {"person_id": 1, "images": [], "consent": False}})
                 person = dispatch(store, {"action": "people.add", "args": {
                     "code": "A1", "name": "Teste", "role": "Turma"}})
                 self.assertEqual(len(dispatch(store, {"action": "people.list"})), 1)
+                for images in ([], [""] * 9, ["not-base64"] * 3):
+                    with self.assertRaises(ValueError):
+                        dispatch(store, {"action": "biometrics.enroll", "args": {"person_id": person["id"], "images": images, "consent": True}})
                 dispatch(store, {"action": "settings.cooldown", "args": {"value": 120}})
                 self.assertEqual(dispatch(store, {"action": "settings.get"})["cooldown"], 120)
                 with self.assertRaises(ValueError):
