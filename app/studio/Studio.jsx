@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import styles from './studio.module.css';
 import BrandMark from '../BrandMark';
 
@@ -11,6 +11,54 @@ export default function Studio({ transport }) {
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [connected, setConnected] = useState(false);
+  const [cameraActive, setCameraActive] = useState(false);
+  const videoRef = useRef(null);
+  const streamRef = useRef(null);
+  function stopCamera() {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraActive(false);
+  }
+  useEffect(() => () => {
+    streamRef.current?.getTracks().forEach(track => track.stop());
+  }, []);
+  async function startCamera() {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setMessage('A câmera não está disponível neste ambiente.');
+      return;
+    }
+    try {
+      stopCamera();
+      const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+      setCameraActive(true);
+      setMessage('Câmera ativada. O reconhecimento só ocorre ao solicitar uma captura.');
+    } catch (error) {
+      stopCamera();
+      setMessage('Não foi possível acessar a câmera: '+(error.message || 'permissão negada.'));
+    }
+  }
+  async function recognizeCameraFrame() {
+    const video = videoRef.current;
+    if (!video || !streamRef.current || !video.videoWidth || !video.videoHeight) throw new Error('Aguarde a câmera iniciar.');
+    if (!window.confirm('A pessoa está presente e ciente do reconhecimento?')) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1280 / Math.max(video.videoWidth,video.videoHeight));
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('Captura indisponível.');
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const image = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    const result = await transport('biometrics.recognize', {image});
+    await refresh();
+    setMessage(!result.recognized ? 'Rosto não reconhecido.' : result.recorded ? 'Presença registrada: '+result.name : 'Pessoa reconhecida, dentro do intervalo de registros: '+result.name);
+  }
   async function run(work) {
     setBusy(true);
     setMessage('');
@@ -120,6 +168,15 @@ export default function Studio({ transport }) {
         <button disabled={!connected || busy}>Reconhecer e registrar</button>
       </form>
     </section>
+    <section><h2>Câmera supervisionada</h2>
+      <p>Ative a câmera somente durante a sessão. Cada captura exige confirmação e é processada localmente. Nenhuma captura automática é realizada.</p>
+      <video ref={videoRef} muted playsInline autoPlay style={{width:'100%',maxWidth:480,background:'#111',borderRadius:8}}/>
+      <div>
+        <button type="button" disabled={!connected || busy || cameraActive} onClick={startCamera}>Ativar câmera</button>
+        <button type="button" disabled={!cameraActive || busy} onClick={() => run(recognizeCameraFrame)}>Capturar e reconhecer</button>
+        <button type="button" disabled={!cameraActive} onClick={stopCamera}>Desligar câmera</button>
+      </div>
+    </section>
     <section><h2>Intervalo entre registros</h2>
       <form onSubmit={e => { e.preventDefault(); run(async () => { await transport('settings.cooldown', {value:Number(cooldown)}); await refresh(); setMessage('Intervalo salvo.'); }); }}>
         <label>Segundos<input type="number" min="1" max="86400" step="1" required value={cooldown} onChange={e => setCooldown(e.target.value)}/></label>
@@ -136,6 +193,6 @@ export default function Studio({ transport }) {
       <label>Formato<select name="format"><option value="csv">CSV</option><option value="xlsx">Excel</option></select></label>
       <button disabled={!connected || busy}>Exportar</button>
     </form></section>
-    <p>Captura contínua por câmera ainda está disponível apenas na interface Python original.</p>
+
   </main>;
 }
