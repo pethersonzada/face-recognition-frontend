@@ -28,4 +28,4 @@ Após `STATIC_EXPORT=1 npm run build` em um shell POSIX, sirva a pasta `out/` po
 
 React em `app/studio`, Tauri em `src-tauri`, motor Python em `desktop/face_capture`. O SQLite mantém o diretório original. Para desenvolvimento, instale Node.js, Rust, ferramentas C++ do Visual Studio, WebView2 e Python 3.11 com as dependências do desktop. Execute `npm install` e `npm run desktop:dev` na raiz. O workflow Studio Tauri Windows gera instalador experimental; a distribuição Tkinter permanece disponível. Consulte [critérios de migração](docs/unified-migration.md).
 
-O ícone ICO do instalador pode ser regenerado com `python scripts/generate-windows-icon.py` após instalar Pillow. Os PNGs oficiais em `public/` são a fonte da marca.
+O ícone ICO do instalador é regenerado automaticamente a partir de `public/face_recognition_logo_claro.png`, o mesmo logo usado no README do perfil GitHub, por `python scripts/generate-windows-icon.py` (OpenCV, sem Pillow). Os PNGs oficiais em `public/` são a fonte da marca.
