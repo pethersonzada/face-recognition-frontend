@@ -67,6 +67,8 @@ def dispatch(store, request):
             raise ValueError("Codificação de imagem inválida.") from exc
         if len(raw) > 12 * 1024 * 1024 or not (raw.startswith(bytes.fromhex("89504e470d0a1a0a")) or raw.startswith(bytes.fromhex("ffd8ff"))):
             raise ValueError("Somente JPEG/PNG de até 12 MB.")
+        if not store.gallery("lbph-hist-v1"):
+            return {"recognized": False, "recorded": False}
         import cv2
         import numpy as np
         from .biometrics import DescriptorEngine, Gallery

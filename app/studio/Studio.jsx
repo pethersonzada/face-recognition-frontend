@@ -31,6 +31,7 @@ export default function Studio({ transport }) {
     try {
       stopCamera();
       const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+      if (!videoRef.current) { stream.getTracks().forEach(track=>track.stop()); throw new Error('Visualização indisponível.'); }
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
