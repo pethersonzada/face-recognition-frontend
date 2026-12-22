@@ -21,6 +21,10 @@ with tempfile.TemporaryDirectory() as tmp:
         assert response["ok"], response
         return response["result"]
 
+    notice = call("privacy.notice")
+    assert not notice["accepted"]
+    call("privacy.accept", confirmed=True, version=notice["version"])
+    assert call("privacy.notice")["accepted"]
     assert call("people.list") == []
     person = call("people.add", code="CI-1", name="Synthetic Test", role="CI")
     assert call("attendance.lookup", code="CI-1")["id"] == person["id"]

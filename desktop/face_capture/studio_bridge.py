@@ -21,6 +21,8 @@ def dispatch(store, request):
             raise ValueError("Aceite explícito obrigatório.")
         store.set_setting("notice", NOTICE_VERSION)
         return True
+    if store.setting("notice") != NOTICE_VERSION:
+        raise ValueError("Aceite do aviso de privacidade necessário.")
     if action == "people.list":
         return [{key: row[key] for key in ("id", "code", "name", "role", "active", "sample_count")}
                 for row in store.people(args.get("search", ""))]

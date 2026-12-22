@@ -10,6 +10,17 @@ class BridgeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store = Store(Path(tmp) / "test.sqlite3")
             try:
+                notice = dispatch(store, {"action": "privacy.notice"})
+                self.assertFalse(notice["accepted"])
+                with self.assertRaises(ValueError):
+                    dispatch(store, {"action": "people.list"})
+                for args in ({"confirmed": False, "version": notice["version"]},
+                             {"confirmed": True, "version": "obsolete"}):
+                    with self.assertRaises(ValueError):
+                        dispatch(store, {"action": "privacy.accept", "args": args})
+                dispatch(store, {"action": "privacy.accept", "args": {
+                    "confirmed": True, "version": notice["version"]}})
+                self.assertTrue(dispatch(store, {"action": "privacy.notice"})["accepted"])
                 person = dispatch(store, {"action": "people.add", "args": {
                     "code": "A1", "name": "Teste", "role": "Turma"}})
                 self.assertEqual(len(dispatch(store, {"action": "people.list"})), 1)
