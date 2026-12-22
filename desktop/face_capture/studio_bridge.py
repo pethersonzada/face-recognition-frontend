@@ -57,6 +57,31 @@ def dispatch(store, request):
             descriptors.append(descriptor)
         store.save_samples(person_id, "lbph-hist-v1", descriptors, consent=True)
         return {"samples": len(descriptors)}
+    if action == "biometrics.recognize":
+        encoded = args.get("image")
+        if not isinstance(encoded, str) or len(encoded) > 16 * 1024 * 1024:
+            raise ValueError("Imagem inválida ou muito grande.")
+        try:
+            raw = base64.b64decode(encoded, validate=True)
+        except (ValueError, base64.binascii.Error) as exc:
+            raise ValueError("Codificação de imagem inválida.") from exc
+        if len(raw) > 12 * 1024 * 1024 or not (raw.startswith(bytes.fromhex("89504e470d0a1a0a")) or raw.startswith(bytes.fromhex("ffd8ff"))):
+            raise ValueError("Somente JPEG/PNG de até 12 MB.")
+        import cv2
+        import numpy as np
+        from .biometrics import DescriptorEngine, Gallery
+        frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
+        if frame is None or frame.shape[0] * frame.shape[1] > 16000000:
+            raise ValueError("Imagem inválida ou acima de 16 megapixels.")
+        engine = DescriptorEngine("lbph")
+        descriptor, _ = engine.extract(frame)
+        match = Gallery(engine, store.gallery(engine.key)).match(descriptor)
+        if match is None:
+            return {"recognized": False, "recorded": False}
+        recorded = store.record(match.person_id, cooldown=int(store.setting("cooldown") or 60),
+                                source="biometric", distance=match.distance,
+                                enrollment_revision=match.enrollment_revision)
+        return {"recognized": True, "recorded": recorded, "name": match.name, "code": match.code}
     if action == "people.list":
         return [{key: row[key] for key in ("id", "code", "name", "role", "active", "sample_count")}
                 for row in store.people(args.get("search", ""))]

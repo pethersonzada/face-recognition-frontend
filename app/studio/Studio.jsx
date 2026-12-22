@@ -104,6 +104,22 @@ export default function Studio({ transport }) {
         <button disabled={!connected || busy || !people.some(p=>p.active)}>Cadastrar amostras</button>
       </form>
     </section>
+    <section><h2>Reconhecimento supervisionado por imagem</h2>
+      <p>Use apenas com a pessoa presente e ciente do teste. Uma correspondência válida registra presença, respeitando o intervalo configurado.</p>
+      <form onSubmit={e => {e.preventDefault(); const form=e.currentTarget; run(async()=>{
+        const file=form.elements.image.files[0];
+        if (!file || file.size>12*1024*1024 || !['image/jpeg','image/png'].includes(file.type)) throw new Error('Selecione JPEG/PNG de até 12 MB.');
+        if (!window.confirm('A pessoa está presente e ciente do reconhecimento?')) return;
+        const image=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error('Falha ao ler imagem.'));reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.readAsDataURL(file);});
+        const result=await transport('biometrics.recognize',{image});
+        await refresh();
+        setMessage(!result.recognized?'Rosto não reconhecido.':result.recorded?'Presença registrada: '+result.name:'Pessoa reconhecida, mas dentro do intervalo de registros: '+result.name);
+        form.reset();
+      });}}>
+        <label>Imagem JPEG/PNG<input name="image" type="file" accept="image/jpeg,image/png" required/></label>
+        <button disabled={!connected || busy}>Reconhecer e registrar</button>
+      </form>
+    </section>
     <section><h2>Intervalo entre registros</h2>
       <form onSubmit={e => { e.preventDefault(); run(async () => { await transport('settings.cooldown', {value:Number(cooldown)}); await refresh(); setMessage('Intervalo salvo.'); }); }}>
         <label>Segundos<input type="number" min="1" max="86400" step="1" required value={cooldown} onChange={e => setCooldown(e.target.value)}/></label>
