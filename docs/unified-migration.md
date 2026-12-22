@@ -26,4 +26,19 @@ A interface React ainda não substitui integralmente Tkinter. O site público n�
 
 ### Auditoria de dependências
 
-CVE-2026-137940 (Pillow 13.0.0): a auditoria não informou versão corrigida. O fluxo de importação restringe explicitamente o decodificador a JPEG e PNG; não utiliza ImageMath. Essa redução de superfície não corrige a biblioteca. A auditoria permanece bloqueante até resolução ou avaliação formal documentada.
+A CVE-2026-137940 motivou a retirada do Pillow das dependências de execução e do empacotamento. A interface clássica agora renderiza com OpenCV e Tkinter. O instalador Tauri usa o ICO versionado e validado sem Pillow. O script opcional `scripts/generate-windows-icon.py` ainda usa Pillow para regeneração manual do ícone, fora do pipeline de distribuição; não o execute em ambiente não confiável sem revisar a versão instalada.
+
+Na revisão `6ee06de`, os quatro workflows de CI passaram: frontend, desktop, distribuição e instalador Tauri NSIS. Evidência: https://github.com/pethersonzada/face-recognition-frontend/actions/runs/51145510143 . Esse resultado comprova build e testes automatizados, não homologação em equipamento real.
+
+### Aceite manual obrigatório do instalador Tauri (Windows)
+
+- [ ] Baixar o artefato do workflow aprovado e registrar o SHA-256 do instalador.
+- [ ] Instalar em Windows 10/11 x64 limpo, sem Python de desenvolvimento; abrir e fechar o Studio.
+- [ ] Verificar permissões de câmera no Windows e no WebView2; testar concessão, recusa e ausência de dispositivo.
+- [ ] Com adultos voluntários e consentimento documentado, cadastrar uma pessoa, capturar amostras e testar reconhecimento, incluindo falha e cancelamento.
+- [ ] Encerrar e reabrir o aplicativo; verificar persistência do SQLite, histórico e configurações.
+- [ ] Testar cadastro manual, desativação/revogação, exportações e alternativa sem biometria.
+- [ ] Validar atualização/desinstalação e integridade do banco existente, com backup e restauração testados.
+- [ ] Registrar versão do Windows, WebView2, hardware, logs, resultados e problemas antes de aprovar distribuição.
+
+Usar dados sintéticos sempre que possível. Nunca publicar imagens biométricas, dados pessoais ou bancos reais como artefatos de CI.
