@@ -34,7 +34,7 @@ class BridgeTests(unittest.TestCase):
                 for image in ("not-base64", base64.b64encode(b"not an image").decode("ascii")):
                     with self.assertRaises(ValueError):
                         dispatch(store, {"action": "biometrics.recognize", "args": {"image": image}})
-                self.assertEqual(dispatch(store, {"action": "biometrics.recognize", "args": {"image": base64.b64encode(b"\\xff\\xd8\\xff" + b"0" * 10).decode("ascii")}}), {"recognized": False, "recorded": False})
+                self.assertEqual(dispatch(store, {"action": "biometrics.recognize", "args": {"image": base64.b64encode(bytes.fromhex("ffd8ff") + b"0" * 10).decode("ascii")}}), {"recognized": False, "recorded": False})
                 dispatch(store, {"action": "settings.cooldown", "args": {"value": 120}})
                 self.assertEqual(dispatch(store, {"action": "settings.get"})["cooldown"], 120)
                 with self.assertRaises(ValueError):
