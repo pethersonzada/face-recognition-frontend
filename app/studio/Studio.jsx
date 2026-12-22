@@ -16,7 +16,9 @@ export default function Studio({ transport }) {
   const [cameraPersonId, setCameraPersonId] = useState('');
   const videoRef = useRef(null);
   const streamRef = useRef(null);
+  const cameraRequestRef = useRef(0);
   function stopCamera() {
+    cameraRequestRef.current += 1;
     streamRef.current?.getTracks().forEach(track => track.stop());
     streamRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
@@ -24,6 +26,7 @@ export default function Studio({ transport }) {
     setCameraSamples([]);
   }
   useEffect(() => () => {
+    cameraRequestRef.current += 1;
     streamRef.current?.getTracks().forEach(track => track.stop());
   }, []);
   async function startCamera() {
@@ -31,9 +34,11 @@ export default function Studio({ transport }) {
       setMessage('A câmera não está disponível neste ambiente.');
       return;
     }
+    stopCamera();
+    const requestId = cameraRequestRef.current;
     try {
-      stopCamera();
       const stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+      if (requestId !== cameraRequestRef.current) { stream.getTracks().forEach(track=>track.stop()); return; }
       if (!videoRef.current) { stream.getTracks().forEach(track=>track.stop()); throw new Error('Visualização indisponível.'); }
       streamRef.current = stream;
       if (videoRef.current) {
@@ -43,6 +48,7 @@ export default function Studio({ transport }) {
       setCameraActive(true);
       setMessage('Câmera ativada. O reconhecimento só ocorre ao solicitar uma captura.');
     } catch (error) {
+      if (requestId !== cameraRequestRef.current) return;
       stopCamera();
       setMessage('Não foi possível acessar a câmera: '+(error.message || 'permissão negada.'));
     }
@@ -57,7 +63,9 @@ export default function Studio({ transport }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) throw new Error('Captura indisponível.');
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    return canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    const image = canvas.toDataURL('image/jpeg', 0.85).split(',')[1];
+    if (image.length > 16 * 1024 * 1024) throw new Error('Captura acima do limite de 12 MB.');
+    return image;
   }
   async function recognizeCameraFrame() {
     if (!window.confirm('A pessoa está presente e ciente do reconhecimento?')) return;
@@ -193,6 +201,8 @@ export default function Studio({ transport }) {
       <button type="button" disabled={!cameraActive || busy || !cameraPersonId || cameraSamples.length>=8} onClick={()=>run(async()=>{const image=captureCameraImage();setCameraSamples(samples=>[...samples,image]);setMessage('Captura adicionada.');})}>Adicionar captura</button>
       <button type="button" disabled={!cameraSamples.length || busy} onClick={()=>setCameraSamples([])}>Descartar capturas</button>
       <button type="button" disabled={!connected || busy || !cameraPersonId || cameraSamples.length<3} onClick={()=>run(async()=>{
+        if (!people.some(p=>p.active && String(p.id)===cameraPersonId)) throw new Error('Selecione uma pessoa ativa.');
+        if (cameraSamples.reduce((total,image)=>total+image.length,0)>24*1024*1024) throw new Error('Capturas acima do limite total de 18 MB.');
         if (!window.confirm('A pessoa autorizou individualmente o cadastro biométrico destas capturas?')) return;
         const result=await transport('biometrics.enroll',{person_id:Number(cameraPersonId),images:cameraSamples,consent:true});
         setCameraSamples([]);await refresh();setMessage(result.samples+' amostras faciais cadastradas.');
