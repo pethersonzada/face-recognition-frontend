@@ -30,6 +30,7 @@ jobs:
       - run: python -m PyInstaller --noconfirm --clean --onefile --name studio-engine --paths . --distpath ../src-tauri/engine packaging/studio_engine.py
         working-directory: desktop
       - run: python scripts/check-studio-engine.py
+      - run: python -m pip install opencv-python-headless==4.11.0.86 numpy==2.2.6
       - run: python scripts/generate-windows-icon.py
       - run: python scripts/check-icon-source.py
       - run: npx tauri build --bundles nsis
