@@ -27,3 +27,5 @@ Após `STATIC_EXPORT=1 npm run build` em um shell POSIX, sirva a pasta `out/` po
 ## Studio unificado experimental
 
 React em `app/studio`, Tauri em `src-tauri`, motor Python em `desktop/face_capture`. O SQLite mantém o diretório original. Para desenvolvimento, instale Node.js, Rust, ferramentas C++ do Visual Studio, WebView2 e Python 3.11 com as dependências do desktop. Execute `npm install` e `npm run desktop:dev` na raiz. O workflow Studio Tauri Windows gera instalador experimental; a distribuição Tkinter permanece disponível. Consulte [critérios de migração](docs/unified-migration.md).
+
+Os recursos gráficos derivados (ICO, Apple Touch e Open Graph) podem ser regenerados com `python scripts/generate-windows-icon.py` após instalar Pillow. Os PNGs oficiais em `public/` são a fonte da marca.
