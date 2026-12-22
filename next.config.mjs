@@ -1,1 +1,1 @@
-export default { ...(process.env.STATIC_EXPORT === '1' ? { output: 'export' } : {}), images: { unoptimized: true }, poweredByHeader: false };
+export default { ...(process.env.STATIC_EXPORT === '1' ? { output: 'export' } : {}), ...(process.env.DESKTOP_EXPORT === '1' ? { trailingSlash: true } : {}), images: { unoptimized: true }, poweredByHeader: false };

@@ -1,0 +1,95 @@
+"""Local JSON command adapter for the shared Studio UI. No network listener."""
+import base64
+import json
+import tempfile
+from pathlib import Path
+from .reports import export_csv, export_xlsx
+import sys
+from .storage import Store, NOTICE_VERSION
+
+NOTICE = "O Face Capture usa descritores faciais para testes de presença de adultos voluntários.\nO processamento e armazenamento são locais. Imagens brutas não são salvas pelo aplicativo.\nA biometria é opcional: existe registro manual. Cada pessoa deve autorizar seu próprio cadastro.\nÉ possível desativar, revogar a biometria e excluir o cadastro. Relatórios exportados e backups\ndevem ser tratados separadamente pelo responsável. O banco não possui criptografia própria.\nA distância é experimental: não comprova identidade nem autoriza abertura de portas.\nUse somente em terminal supervisionado, sem vigilância ou menores, após avaliação institucional\nde finalidade, base legal, retenção, segurança e direitos dos titulares."
+
+def dispatch(store, request):
+    action = request["action"]
+    args = request.get("args", {})
+    if not isinstance(args, dict):
+        raise ValueError("Argumentos inválidos.")
+    if action == "privacy.notice":
+        return {"text": NOTICE, "version": NOTICE_VERSION, "accepted": store.setting("notice") == NOTICE_VERSION}
+    if action == "privacy.accept":
+        if args.get("confirmed") is not True or args.get("version") != NOTICE_VERSION:
+            raise ValueError("Aceite explícito obrigatório.")
+        store.set_setting("notice", NOTICE_VERSION)
+        return True
+    if store.setting("notice") != NOTICE_VERSION:
+        raise ValueError("Aceite do aviso de privacidade necessário.")
+    if action == "people.list":
+        return [{key: row[key] for key in ("id", "code", "name", "role", "active", "sample_count")}
+                for row in store.people(args.get("search", ""))]
+    if action == "people.add":
+        return {"id": store.add_person(args["code"], args["name"], args["role"])}
+    if action == "people.active":
+        if type(args["active"]) is not bool:
+            raise ValueError("Estado inválido.")
+        store.set_active(args["id"], args["active"])
+        return True
+    if action == "people.revoke":
+        store.revoke_biometrics(args["id"])
+        return True
+    if action == "people.delete":
+        if args.get("confirmed") is not True:
+            raise ValueError("Confirmação obrigatória.")
+        store.delete_person(args["id"])
+        return True
+    if action == "settings.get":
+        return {"cooldown": int(store.setting("cooldown", "60"))}
+    if action == "settings.cooldown":
+        value = args.get("value")
+        if type(value) is not int or not 1 <= value <= 86400:
+            raise ValueError("Intervalo inválido.")
+        store.set_setting("cooldown", str(value))
+        return {"cooldown": value}
+    if action == "attendance.lookup":
+        person = store.by_code(args["code"])
+        if person is None or not person["active"]:
+            raise ValueError("Pessoa ativa não encontrada.")
+        return {key: person[key] for key in ("id", "code", "name")}
+    if action == "attendance.manual":
+        person = store.by_code(args["code"])
+        if person is None:
+            raise ValueError("Pessoa não encontrada.")
+        if args.get("confirmed") is not True or args.get("person_id") != person["id"]:
+            raise ValueError("Confirmação nominal obrigatória.")
+        return {"recorded": store.record(person["id"], int(store.setting("cooldown", "60")))}
+    if action == "attendance.history":
+        return [dict(row) for row in store.history(start=args.get("start"),
+            end=args.get("end"), person_id=args.get("person_id"), limit=500)]
+    if action == "reports.export":
+        fmt = args.get("format")
+        if fmt not in ("csv", "xlsx"):
+            raise ValueError("Formato inválido.")
+        records = list(store.history(start=args.get("start"), end=args.get("end"),
+                                     person_id=args.get("person_id"), limit=10001))
+        if len(records) > 10000:
+            raise ValueError("Reduza o período do relatório.")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / f"presencas.{fmt}"
+            (export_csv if fmt == "csv" else export_xlsx)(path, records)
+            return {"filename": path.name, "base64": base64.b64encode(path.read_bytes()).decode("ascii")}
+    raise ValueError("Comando desconhecido.")
+
+def main():
+    store = Store()
+    try:
+        for line in sys.stdin:
+            try:
+                result = dispatch(store, json.loads(line))
+                response = {"ok": True, "result": result}
+            except (ValueError, KeyError, TypeError):
+                response = {"ok": False, "error": "Comando ou dados inválidos."}
+            print(json.dumps(response, ensure_ascii=True), flush=True)
+    finally:
+        store.close()
+
+if __name__ == "__main__":
+    main()

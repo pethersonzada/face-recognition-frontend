@@ -1,0 +1,123 @@
+name: Distribuição do Studio
+on:
+  push:
+    branches: [main, migration/unified-studio]
+  pull_request:
+  workflow_dispatch:
+
+defaults:
+  run:
+    working-directory: desktop
+
+permissions:
+  contents: read
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  pacote-python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-build.txt
+      - run: python -m build
+      - run: python -m twine check dist/*
+      - name: Testar instalação isolada
+        run: |
+          python -m venv /tmp/studio-wheel
+          /tmp/studio-wheel/bin/python -m pip install dist/*.whl
+          cd /tmp
+          /tmp/studio-wheel/bin/face-capture --headless-demo
+          /tmp/studio-wheel/bin/face-capture --check-mvp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: face-capture-python
+          path: desktop/dist/
+          if-no-files-found: error
+
+  interface-e-integracao:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y xvfb xauth python3-tk
+      - run: python -m pip install -r requirements.txt
+      - name: Testar GUI e bibliotecas reais
+        run: xvfb-run -a env FACE_CAPTURE_GUI_TEST=1 python -m unittest discover -s tests -v
+      - run: python -m face_capture --check-runtime
+
+  windows-portatil:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - run: python -m pip install -r requirements.txt -r requirements-build.txt
+      - run: python -m pip check
+      - name: Construir executável
+        run: >
+          python -m PyInstaller --noconfirm --clean --onedir
+          --name FaceCaptureStudio --paths .
+          --icon face_capture/assets/brand.ico --collect-data face_capture
+          --hidden-import cv2 --hidden-import PIL.ImageTk
+          --collect-data cv2
+          --exclude-module dlib --exclude-module face_recognition
+          packaging/desktop.py
+      - name: Testar executável e reunir avisos
+        shell: pwsh
+        run: |
+          & .\dist\FaceCaptureStudio\FaceCaptureStudio.exe --headless-demo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\dist\FaceCaptureStudio\FaceCaptureStudio.exe --check-runtime
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & .\dist\FaceCaptureStudio\FaceCaptureStudio.exe --check-mvp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/check_windows_icon.py dist/FaceCaptureStudio/FaceCaptureStudio.exe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python scripts/collect_notices.py dist/FaceCaptureStudio/avisos-terceiros
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item LICENSE dist/FaceCaptureStudio/LICENSE.txt
+          Copy-Item README.md dist/FaceCaptureStudio/LEIA-ME.md
+          Copy-Item docs/validacao-comercial.md dist/FaceCaptureStudio/CHECKLIST.md
+          python -m pip inspect | Out-File -Encoding utf8 dist/FaceCaptureStudio/inventario-build.json
+          Compress-Archive -Path dist/FaceCaptureStudio -DestinationPath FaceCaptureStudio-0.3.2-Windows-x64.zip
+          $hash = (Get-FileHash FaceCaptureStudio-0.3.2-Windows-x64.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  FaceCaptureStudio-0.3.2-Windows-x64.zip" | Out-File -Encoding ascii SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: face-capture-studio-0.3.2-windows-x64
+          path: |
+            desktop/FaceCaptureStudio-0.3.2-Windows-x64.zip
+            desktop/SHA256SUMS.txt
+          if-no-files-found: error
+
+  auditoria-dependencias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pip-audit==2.10.1
+      - name: Auditar dependências de execução clássicas
+        run: |
+          status=0
+          python -m pip_audit --strict -r requirements.txt --format json --output auditoria.json || status=$?
+          if [ -f auditoria.json ]; then cat auditoria.json; fi
+          exit "$status"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: auditoria-dependencias
+          path: desktop/auditoria.json
+          if-no-files-found: warn

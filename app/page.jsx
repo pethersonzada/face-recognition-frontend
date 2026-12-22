@@ -1,10 +1,10 @@
-import Image from 'next/image';
+import BrandMark from './BrandMark';
 
 export default function Home() {
   return (<>
 
   <header className="nav wrap">
-    <a className="brand" href="#inicio"><Image className="brand-mark" src="/brand.svg" width={42} height={42} alt="" priority /> Face Recognition</a>
+    <a className="brand" href="#inicio"><BrandMark size={42} /> Face Recognition</a>
     <nav aria-label="Principal">
       <a href="#produto">Produto</a><a href="#privacidade">Privacidade</a><a className="button small" href="#demo">Demonstração</a>
     </nav>
@@ -60,7 +60,7 @@ export default function Home() {
     </section>
     <section id="aviso" className="wrap notice"><h3>Aviso de privacidade</h3><p>Versão 2026-11-v2. O responsável pelo projeto Face Recognition recebe nome, e-mail, organização e mensagem, mediante autorização, para responder a pedidos de demonstração e solicitações de privacidade. Não utilizamos esses dados para reconhecimento facial, publicidade comportamental ou decisões automatizadas. O envio é voluntário.</p><p>O site usa Vercel, a API usa Render e o banco PostgreSQL usa Neon. O backend e o banco estão na região dos Estados Unidos; os dados de contato são transferidos e armazenados no exterior com autorização específica solicitada separadamente. Provedores de infraestrutura podem processar registros técnicos de segurança e disponibilidade.</p><p>Os contatos devem ser mantidos somente enquanto necessários ao atendimento, com revisão pelo responsável em até 90 dias e conservação adicional apenas quando justificada. É possível solicitar confirmação, acesso, correção, eliminação, informações sobre compartilhamento e revogação, entre outros direitos previstos na LGPD. Utilize o formulário com a finalidade “Solicitação de privacidade”; informe “Não se aplica” no campo organização, quando necessário. Não envie documentos, fotos, biometria ou dados de terceiros. O responsável poderá verificar sua identidade por meio adequado antes de fornecer informações. Também é possível recorrer à <a href="https://www.gov.br/anpd/pt-br">ANPD</a>.</p><p>Os dados faciais do desktop não são enviados para a API. Este aviso se refere ao site e ao formulário, não substitui a política de tratamento biométrico de cada instituição que utilize o software.</p></section>
   </main>
-  <footer className="wrap footer"><span className="footer-brand"><Image className="brand-mark" src="/brand.svg" width={30} height={30} alt="" /> © Face Recognition</span><span>Software de presença local · Brasil</span></footer>
+  <footer className="wrap footer"><span className="footer-brand"><BrandMark size={30} /> © Face Recognition</span><span>Software de presença local · Brasil</span></footer>
 
   </>);
 }

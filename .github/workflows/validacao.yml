@@ -16,7 +16,7 @@ jobs:
       - run: npm run build
         env:
           STATIC_EXPORT: '1'
-      - run: test -f out/index.html && test -f out/favicon.ico && test -f out/brand.svg
+      - run: test -f out/index.html && test -f out/face_recognition_logo_claro.png && test -f out/face_recognition_logo_escuro.png
       - name: Instalar ferramentas de revisão visual (somente CI)
         run: npm install --no-save --package-lock=false playwright @axe-core/playwright
       - run: npx playwright install --with-deps chromium
