@@ -35,21 +35,20 @@ def dispatch(store, request):
         images = args.get("images")
         if not isinstance(images, list) or not 3 <= len(images) <= 8:
             raise ValueError("Envie de 3 a 8 imagens.")
-        import cv2
-        import numpy as np
-        from .biometrics import DescriptorEngine
-        engine = DescriptorEngine("lbph")
         descriptors = []
         for encoded in images:
             if not isinstance(encoded, str) or len(encoded) > 16 * 1024 * 1024:
                 raise ValueError("Imagem inválida ou muito grande.")
             raw = base64.b64decode(encoded, validate=True)
-            if len(raw) > 12 * 1024 * 1024 or not (raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n") or raw.startswith(b"\\xff\\xd8\\xff")):
+            if len(raw) > 12 * 1024 * 1024 or not (raw.startswith(bytes.fromhex("89504e470d0a1a0a")) or raw.startswith(bytes.fromhex("ffd8ff"))):
                 raise ValueError("Somente JPEG/PNG de até 12 MB.")
+            import cv2
+            import numpy as np
+            from .biometrics import DescriptorEngine
             frame = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_COLOR)
             if frame is None or frame.shape[0] * frame.shape[1] > 16000000:
                 raise ValueError("Imagem inválida ou acima de 16 megapixels.")
-            descriptor, _ = engine.extract(frame)
+            descriptor, _ = DescriptorEngine("lbph").extract(frame)
             descriptors.append(descriptor)
         store.save_samples(person_id, engine.key, descriptors, consent=True)
         return {"samples": len(descriptors)}
