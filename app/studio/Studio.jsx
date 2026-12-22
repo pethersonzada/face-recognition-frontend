@@ -18,6 +18,11 @@ export default function Studio({ transport }) {
     finally { setBusy(false); }
   }
   async function refresh() {
+    const notice = await transport('privacy.notice');
+    if (!notice.accepted) {
+      if (!window.confirm(notice.text)) throw new Error('Aceite do aviso de privacidade necessário.');
+      await transport('privacy.accept', {confirmed:true, version:notice.version});
+    }
     const [p, h, settings] = await Promise.all([transport('people.list'), transport('attendance.history'), transport('settings.get')]);
     setCooldown(settings.cooldown);
     setPeople(p); setHistory(h); setConnected(true);

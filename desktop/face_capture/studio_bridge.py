@@ -5,13 +5,22 @@ import tempfile
 from pathlib import Path
 from .reports import export_csv, export_xlsx
 import sys
-from .storage import Store
+from .storage import Store, NOTICE_VERSION
+
+NOTICE = "O Face Capture usa descritores faciais para testes de presença de adultos voluntários.\nO processamento e armazenamento são locais. Imagens brutas não são salvas pelo aplicativo.\nA biometria é opcional: existe registro manual. Cada pessoa deve autorizar seu próprio cadastro.\nÉ possível desativar, revogar a biometria e excluir o cadastro. Relatórios exportados e backups\ndevem ser tratados separadamente pelo responsável. O banco não possui criptografia própria.\nA distância é experimental: não comprova identidade nem autoriza abertura de portas.\nUse somente em terminal supervisionado, sem vigilância ou menores, após avaliação institucional\nde finalidade, base legal, retenção, segurança e direitos dos titulares."
 
 def dispatch(store, request):
     action = request["action"]
     args = request.get("args", {})
     if not isinstance(args, dict):
         raise ValueError("Argumentos inválidos.")
+    if action == "privacy.notice":
+        return {"text": NOTICE, "version": NOTICE_VERSION, "accepted": store.setting("notice") == NOTICE_VERSION}
+    if action == "privacy.accept":
+        if args.get("confirmed") is not True or args.get("version") != NOTICE_VERSION:
+            raise ValueError("Aceite explícito obrigatório.")
+        store.set_setting("notice", NOTICE_VERSION)
+        return True
     if action == "people.list":
         return [{key: row[key] for key in ("id", "code", "name", "role", "active", "sample_count")}
                 for row in store.people(args.get("search", ""))]
