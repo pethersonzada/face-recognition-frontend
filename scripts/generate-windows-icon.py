@@ -13,11 +13,3 @@ with Image.open(source, formats=["PNG"]) as image:
     with Image.open(target) as result:
         assert (256,256) in result.ico.sizes()
 
-    canvas.save(root / "app" / "favicon.ico", sizes=[(16,16),(32,32),(64,64),(256,256)])
-    apple = canvas.resize((180,180), Image.Resampling.LANCZOS)
-    apple.save(root / "app" / "apple-icon.png")
-    apple.save(root / "public" / "apple-touch-icon.png")
-    og = Image.new("RGB", (1200,630), "#f3f1ec")
-    mark = canvas.resize((420,420), Image.Resampling.LANCZOS)
-    og.paste(mark, (390,105), mark)
-    og.save(root / "app" / "opengraph-image.png")

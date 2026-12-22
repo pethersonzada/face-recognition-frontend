@@ -11,17 +11,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: python -m pip install Pillow==13.0.0
-      - run: python scripts/generate-windows-icon.py
       - run: npm run lint
       - run: npm test
       - run: npm run build
         env:
           STATIC_EXPORT: '1'
-      - run: test -f out/index.html && test -f out/favicon.ico && test -f out/brand.svg
+      - run: test -f out/index.html && test -f out/face_recognition_logo_claro.png && test -f out/face_recognition_logo_escuro.png
       - name: Instalar ferramentas de revisão visual (somente CI)
         run: npm install --no-save --package-lock=false playwright @axe-core/playwright
       - run: npx playwright install --with-deps chromium
