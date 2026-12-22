@@ -35,11 +35,16 @@ def dispatch(store, request):
         images = args.get("images")
         if not isinstance(images, list) or not 3 <= len(images) <= 8:
             raise ValueError("Envie de 3 a 8 imagens.")
+        if sum(len(item) for item in images if isinstance(item, str)) > 24 * 1024 * 1024:
+            raise ValueError("O conjunto de imagens excede 18 MB.")
         descriptors = []
         for encoded in images:
             if not isinstance(encoded, str) or len(encoded) > 16 * 1024 * 1024:
                 raise ValueError("Imagem inválida ou muito grande.")
-            raw = base64.b64decode(encoded, validate=True)
+            try:
+                raw = base64.b64decode(encoded, validate=True)
+            except (ValueError, base64.binascii.Error) as exc:
+                raise ValueError("Codificação de imagem inválida.") from exc
             if len(raw) > 12 * 1024 * 1024 or not (raw.startswith(bytes.fromhex("89504e470d0a1a0a")) or raw.startswith(bytes.fromhex("ffd8ff"))):
                 raise ValueError("Somente JPEG/PNG de até 12 MB.")
             import cv2

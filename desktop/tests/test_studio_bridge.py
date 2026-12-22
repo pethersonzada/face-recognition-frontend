@@ -29,6 +29,8 @@ class BridgeTests(unittest.TestCase):
                 for images in ([], [""] * 9, ["not-base64"] * 3):
                     with self.assertRaises(ValueError):
                         dispatch(store, {"action": "biometrics.enroll", "args": {"person_id": person["id"], "images": images, "consent": True}})
+                with self.assertRaisesRegex(ValueError, "18 MB"):
+                    dispatch(store, {"action": "biometrics.enroll", "args": {"person_id": person["id"], "images": ["a" * (9 * 1024 * 1024)] * 3, "consent": True}})
                 dispatch(store, {"action": "settings.cooldown", "args": {"value": 120}})
                 self.assertEqual(dispatch(store, {"action": "settings.get"})["cooldown"], 120)
                 with self.assertRaises(ValueError):

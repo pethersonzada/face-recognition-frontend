@@ -92,6 +92,7 @@ export default function Studio({ transport }) {
         const person_id=Number(form.elements.person_id.value);
         const files=Array.from(form.elements.images.files);
         if (files.length<3 || files.length>8 || files.some(f=>f.size>12*1024*1024 || !['image/jpeg','image/png'].includes(f.type))) throw new Error('Selecione de 3 a 8 arquivos JPEG/PNG de até 12 MB.');
+        if (files.reduce((total,file)=>total+file.size,0)>18*1024*1024) throw new Error('O conjunto de imagens deve ter até 18 MB.');
         if (!form.elements.consent.checked || !window.confirm('A pessoa autorizou individualmente o cadastro facial?')) return;
         const images=await Promise.all(files.map(f=>new Promise((resolve,reject)=>{ const reader=new FileReader(); reader.onerror=()=>reject(new Error('Falha ao ler imagem.')); reader.onload=()=>resolve(String(reader.result).split(',')[1]); reader.readAsDataURL(f); })));
         const result=await transport('biometrics.enroll',{person_id,images,consent:true});
