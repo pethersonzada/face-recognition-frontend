@@ -146,7 +146,9 @@ def main():
             try:
                 result = dispatch(store, json.loads(line))
                 response = {"ok": True, "result": result}
-            except (ValueError, KeyError, TypeError):
+            except ValueError as exc:
+                response = {"ok": False, "error": str(exc) or "Dados inválidos."}
+            except (KeyError, TypeError):
                 response = {"ok": False, "error": "Comando ou dados inválidos."}
             print(json.dumps(response, ensure_ascii=True), flush=True)
     finally:

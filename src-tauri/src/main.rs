@@ -10,6 +10,9 @@ async fn studio_command(request: Value, app: tauri::AppHandle, state: tauri::Sta
     if !matches!(action, "privacy.notice" | "privacy.accept" | "biometrics.enroll" | "biometrics.recognize" | "people.list" | "people.add" | "people.active" | "people.revoke" | "people.delete" | "settings.get" | "settings.cooldown" | "attendance.lookup" | "attendance.manual" | "attendance.history" | "reports.export") {
         return Err("Comando não permitido.".into());
     }
+    if request.to_string().len() > 25 * 1024 * 1024 {
+        return Err("Solicitação acima do limite de 25 MB.".into());
+    }
     let mut command = if cfg!(debug_assertions) {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../desktop");
         let mut cmd = Command::new(if cfg!(windows) { "python" } else { "python3" });
