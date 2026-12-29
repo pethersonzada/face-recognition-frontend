@@ -34,8 +34,16 @@ jobs:
       - run: python scripts/generate-windows-icon.py
       - run: python scripts/check-icon-source.py
       - run: npx tauri build --bundles nsis
+      - name: Gerar checksums SHA-256
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem 'src-tauri/target/release/bundle/nsis/*.exe'
+          if (-not $files) { throw 'Nenhum instalador encontrado' }
+          $files | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant(), $_.Name } | Set-Content 'src-tauri/target/release/bundle/nsis/SHA256SUMS.txt'
       - uses: actions/upload-artifact@v4
         with:
           name: studio-tauri-windows
-          path: src-tauri/target/release/bundle/nsis/*.exe
+          path: |
+            src-tauri/target/release/bundle/nsis/*.exe
+            src-tauri/target/release/bundle/nsis/SHA256SUMS.txt
           if-no-files-found: error
